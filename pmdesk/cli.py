@@ -14,7 +14,8 @@ from pmdesk.models import Assumption, Proposal, Status
 from pmdesk.settings import DeskError, strategy_dir
 
 REPORTS = {"morning": "risk-manager", "qr": "quant-researcher", "execution": "execution-analyst", "portfolio": "pm-assistant"}
-QUEUE = {Status.RESEARCH_QUEUED: "run /research {id}", Status.EXECUTION_QUEUED: "run /execution {id}", Status.APPROVED: "run /portfolio"}
+QUEUE = {Status.RESEARCH_QUEUED: 'say "research {id}" in Jiuwen', Status.EXECUTION_QUEUED: 'say "execution {id}" in Jiuwen',
+         Status.APPROVED: 'say "portfolio" in Jiuwen'}
 
 
 def _read(path: str) -> dict:

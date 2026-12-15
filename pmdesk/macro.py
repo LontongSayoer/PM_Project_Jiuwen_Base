@@ -168,7 +168,7 @@ def snapshot(con) -> dict:
     moved = portfolio.drift(con, book)
     if moved:
         names = ", ".join(f"{d['ticker']} (hold {d['held']:.0%}, signal says {d['wanted']:.0%})" for d in moved[:5])
-        raise_to("WATCH", f"live signals have moved away from holdings: {names}. Run /portfolio to rebalance")
+        raise_to("WATCH", f"live signals have moved away from holdings: {names}. Say \"portfolio\" in Jiuwen to rebalance")
     limit = config("mandate")["max_stress_loss"]
     for s in risk["stress"]:
         if s["impact"] < -limit:

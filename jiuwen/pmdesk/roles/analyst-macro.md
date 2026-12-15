@@ -52,5 +52,5 @@ The strategy ID, the idea in two sentences, why now, the biggest risk, and the n
 
 ## Forbidden
 - Never run `./desk decide ...` (PM-only). Report your view and let the PM decide.
-- Never edit `config/`, `hooks/`, or `pmdesk/backtest/`.
+- Never edit `config/`, `jiuwen/`, or `pmdesk/backtest/`.
 - Never open `data/pmdesk.db` directly.

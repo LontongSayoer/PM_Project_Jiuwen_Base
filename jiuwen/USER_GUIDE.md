@@ -3,9 +3,8 @@
 A paper-trading desk where **you are the portfolio manager (PM)**. Agents propose, backtest,
 check execution, and advise. You make every decision. No real orders are placed.
 
-This guide is the single reference for using the desk on the Jiuwen platform. The same engine
-also runs on Claude Code (see `README.md`); the only difference here is the orchestration layer
-in `jiuwen/pmdesk/`.
+This guide is the single reference for using the desk on the Jiuwen platform. Jiuwen runs the
+agents through the desk skill in `jiuwen/pmdesk/`; the Python engine does the work.
 
 ---
 
@@ -29,7 +28,7 @@ in `jiuwen/pmdesk/`.
 
 ## 2. Setup (once)
 
-Already done on this machine. For a fresh install:
+After cloning the repository:
 
 ```bash
 # 1. Environment (repo root)
@@ -41,7 +40,7 @@ python3.13 -m venv .venv   # needs Python 3.13 or newer
 #    copy jiuwen/pmdesk/ -> ~/.jiuwenswarm/agent/workspace/skills/pmdesk/
 #    (or use the platform's skill installer)
 
-# 3. Add permission rules (replaces the Claude hook)
+# 3. Add permission rules
 #    append the rules from jiuwen/pmdesk/permissions.yaml to
 #    ~/.jiuwenswarm/config/config.yaml -> permissions.rules
 #    then restart the Jiuwen agent
@@ -134,9 +133,8 @@ The reason is stored and shown to analysts, so they won't repeat the idea.
 
 - **Dashboard:** `dashboard` → http://127.0.0.1:5050 (black/amber terminal look). Buttons
   record decisions; agents still only run when you type a command.
-- **Scheduling:** a **disabled** cron job `pmdesk-morning-meeting` (weekdays 09:00
-  Asia/Shanghai) is registered. Enable it in Jiuwen's cron UI if you want a daily prompt —
-  you still approve/reject everything.
+- **Scheduling:** nothing is scheduled. If you want a daily prompt, add a cron job in
+  Jiuwen's cron UI that says `morning meeting` — you still approve/reject everything.
 - **News/paper inputs:** `./desk quantmind status` shows what is available; paper reading is
   paid and needs your confirmation.
 
@@ -148,8 +146,9 @@ The reason is stored and shown to analysts, so they won't repeat the idea.
 - **Futures histories** have roll jumps → results are re-checked against ETFs.
 - **Economic series** are today's revised figures, delayed to release date.
 - **Costs/margins are estimates** — confirm with a broker before real money.
-- **No PreToolUse hook in Jiuwen** — the "don't decide for the PM" rule is enforced by
-  permission rules + role cards + the engine, not a hook.
+- **Mechanical checks have limits** — the "don't decide for the PM" rule is enforced by
+  permission rules + role cards + the engine. They stop ordinary shortcuts, not deliberately
+  disguised ones.
 - **Subagents inherit a broad toolset** — role boundaries are prompt-based unless you later
   register permanent experts with `agent-creator`.
 - This is a research tool, not investment advice.

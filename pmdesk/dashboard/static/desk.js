@@ -81,14 +81,14 @@ const VIEWS={
    q=S.strategies.filter(s=>["RESEARCH_QUEUED","EXECUTION_QUEUED","APPROVED"].includes(s.status)),m=S.macro?.result,rep=S.reports.find(r=>r.kind==="morning");
    const where={PROPOSED:"IDEAS",RESEARCHED:"QR",EXECUTION_REVIEWED:"EXEC"};
    return panel("WAITING FOR YOUR DECISION",table(["ID","Strategy","Stage","Result"],[...(w.PORT?[`<tr class="pick" data-go="PORT" tabindex="0"><td class="cy">P${S.portfolio.id}</td><td>Proposed portfolio</td><td>${tag("PENDING")}</td><td></td></tr>`]:[]),
-     ...todo.map(s=>`<tr class="pick" data-go="${where[s.status]}" data-pick="${s.id}" tabindex="0"><td class="cy">${s.id}</td><td class="white">${esc(s.title)}</td><td>${tag(s.status)}</td><td>${s.status==="PROPOSED"?"–":tag(s.status==="RESEARCHED"?s.backtest?.verdict:s.execution?.verdict)}</td></tr>`)],"Nothing waiting. Type /morning-meeting in Claude Code for new ideas."),"c8")
-   +panel("QUEUED FOR AGENTS",table(["ID","Strategy","Next"],q.map(s=>`<tr><td class="cy">${s.id}</td><td>${esc(s.title)}</td><td>${{RESEARCH_QUEUED:"QR",EXECUTION_QUEUED:"Execution",APPROVED:"PM assistant"}[s.status]}</td></tr>`),"Nothing queued.")+(q.length?`<p class="in warn">Type /work-queue in Claude Code to run these.</p>`:""),"c4")
+     ...todo.map(s=>`<tr class="pick" data-go="${where[s.status]}" data-pick="${s.id}" tabindex="0"><td class="cy">${s.id}</td><td class="white">${esc(s.title)}</td><td>${tag(s.status)}</td><td>${s.status==="PROPOSED"?"–":tag(s.status==="RESEARCHED"?s.backtest?.verdict:s.execution?.verdict)}</td></tr>`)],"Nothing waiting. Say “morning meeting” in Jiuwen for new ideas."),"c8")
+   +panel("QUEUED FOR AGENTS",table(["ID","Strategy","Next"],q.map(s=>`<tr><td class="cy">${s.id}</td><td>${esc(s.title)}</td><td>${{RESEARCH_QUEUED:"QR",EXECUTION_QUEUED:"Execution",APPROVED:"PM assistant"}[s.status]}</td></tr>`),"Nothing queued.")+(q.length?`<p class="in warn">Say “work queue” in Jiuwen to run these.</p>`:""),"c4")
    +panel("MORNING REPORT",`<div class="in scroll">${rep?md(rep.body):'<span class="dim">No report yet.</span>'}</div>`,"c8",rep?day(rep.created_at):"")
    +panel("RISK STATUS",`<div class="in">${m?`<p>${tag(m.status)}</p>${list(m.reasons)||"<p>No alerts.</p>"}`:'<span class="dim">Not run yet.</span>'}</div>`,"c4",S.macro?day(S.macro.created_at):"")
    +panel("HOLDINGS",holdings(),"c8")+panel("RECENT DECISIONS",table(["Date","ID","Decision","Reason"],S.decisions.slice(0,10).map(d=>`<tr><td class="dim">${day(d.created_at)}</td><td class="cy">${d.strategy_id??"P"+d.portfolio_id}</td><td>${esc(d.action.replaceAll("_"," "))}</td><td>${esc(d.reason)}</td></tr>`)),"c4")},
 
  async IDEAS(){const rows=S.strategies.filter(s=>ON.IDEAS.includes(s.status));const d=await chosen(rows);
-   return panel("PROPOSALS",table(["ID","Idea","Analyst","Date",">Similar","Status"],rows.map(s=>rowOf(s,`<td class="white">${esc(s.title)}</td><td>${esc(s.analyst.replace("analyst-",""))}</td><td class="dim">${day(s.created_at)}</td><td class="r ${s.nearest?.score>=.4?"warn":""}">${s.nearest?num(s.nearest.score*100,0)+"%":"–"}</td><td>${tag(s.status)}</td>`)),"No open proposals. Type /morning-meeting in Claude Code."),"c5")
+   return panel("PROPOSALS",table(["ID","Idea","Analyst","Date",">Similar","Status"],rows.map(s=>rowOf(s,`<td class="white">${esc(s.title)}</td><td>${esc(s.analyst.replace("analyst-",""))}</td><td class="dim">${day(s.created_at)}</td><td class="r ${s.nearest?.score>=.4?"warn":""}">${s.nearest?num(s.nearest.score*100,0)+"%":"–"}</td><td>${tag(s.status)}</td>`)),"No open proposals. Say “morning meeting” in Jiuwen."),"c5")
    +(d?panel(`${d.id}. ${d.title}`,proposal(d)+actions(d.id,d.status==="PROPOSED"?[["research","SEND TO QR","go"],["reject","REJECT","no"]]:[["reject","REJECT","no"]]),"c7",d.analyst):"")
    +panel("REFUSED AS REPEATS",table(["Date","Analyst","Idea",">Like ID",">Score"],S.attempts.map(a=>`<tr><td class="dim">${day(a.created_at)}</td><td>${esc(a.analyst)}</td><td>${esc(a.title)}</td><td class="r cy">${a.match_id??""}</td><td class="r">${num(a.score*100,0)}%</td></tr>`),"No repeated ideas so far."),"c5")},
 
@@ -110,13 +110,13 @@ const VIEWS={
    +(d?panel(`${d.id}. ${d.title}`,r?kpi([["Verdict",tag(r.verdict)],["Capital",usd(r.sleeve_capital)],["Turnover a year",num(r.annual_turnover,1)+"x"],["Cost a year",pct(r.annual_cost_drag,2)],["Margin estimate",usd(r.estimated_margin)],["Capacity",usd(r.capacity_usd)]])
      +table(["Instrument","Trade as",">Units",">Size",">Rounding",">Share of volume"],r.legs.map(l=>`<tr><td class="white">${esc(l.ticker)}</td><td>${esc(l.contract)}</td><td class="r">${num(l.units,0)}</td><td class="r">${usd(l.actual_usd)}</td><td class="r">${pct(l.rounding_error)}</td><td class="r">${pct(l.share_of_volume,3)}</td></tr>`))
      +`<div class="in">${r.failures.length?`<h3 class="down">Blocking problems</h3>${list(r.failures)}`:""}${r.conditions.length?`<h3>Conditions</h3>${list(r.conditions)}`:""}<p class="dim">${esc(r.timing)}</p></div>`
-     +(d.status==="EXECUTION_REVIEWED"?actions(d.id,[["approve","APPROVE","go"],["reject","REJECT","no"]]):""):'<div class="empty">Queued. Type /work-queue in Claude Code.</div>',"c8"):"")
+     +(d.status==="EXECUTION_REVIEWED"?actions(d.id,[["approve","APPROVE","go"],["reject","REJECT","no"]]):""):'<div class="empty">Queued. Say “work queue” in Jiuwen.</div>',"c8"):"")
    +(rep?panel("EXECUTION REPORT",`<div class="in scroll">${md(rep.body)}</div>`):"")},
 
  PORT(){const p=S.portfolio,r=p?.result,rep=S.reports.find(x=>x.kind==="portfolio"&&x.ref_id===p?.id),live=S.strategies.filter(s=>s.status==="LIVE");
    let out=panel("HOLDINGS",(book?kpi([["Value",usd(book.nav)],["Total return",plus(book.total_return*100,2)+"%",sgn(book.total_return)],["Gross exposure",pct(book.gross,0)],["Limit",pct(S.mandate.max_gross,0)]]):"")+holdings(),"c7")
     +panel("LIVE STRATEGIES",live.length?live.map(s=>`<div class="in"><span class="cy">${s.id}</span> ${esc(s.title)}</div>${actions(s.id,[["retire","RETIRE","no"]],"retire")}`).join(""):'<div class="empty">None yet.</div>',"c5");
-   if(!p)return out+panel("PROPOSED PORTFOLIO",'<div class="empty">No proposal yet. Approve a strategy, then type /portfolio in Claude Code.</div>');
+   if(!p)return out+panel("PROPOSED PORTFOLIO",'<div class="empty">No proposal yet. Approve a strategy, then say “portfolio” in Jiuwen.</div>');
    const sb=Object.fromEntries(r.before.stress.map(x=>[x.name,x.impact]));
    return out+panel(`PROPOSED PORTFOLIO P${p.id}`,kpi([["Status",tag(p.status)],["Modelled volatility",pct(r.after.modelled_vol)],["Gross before",pct(r.before.gross,0)],["Gross after",pct(r.after.gross,0)],["Gross at peak",pct(r.after.peak_gross,0)],["Trading cost",usd(r.trading_cost_usd)],["Expected over cash",pct(r.after.expected_excess)]])
      +table(["Instrument",">Now",">New",">Trade",">Cost"],r.changes.map(c=>`<tr><td class="white">${esc(c.ticker)}</td><td class="r">${usd(c.now_usd)}</td><td class="r">${usd(c.new_usd)}</td><td class="r ${sgn(c.trade_usd)}">${usd(c.trade_usd)}</td><td class="r">${usd(c.cost_usd)}</td></tr>`),"No trades needed.")
@@ -125,7 +125,7 @@ const VIEWS={
     +panel("SCENARIOS",table(["Shock",">Before",">After"],r.after.stress.map(x=>`<tr><td>${esc(x.name)}</td><td class="r ${sgn(sb[x.name])}">${pct(sb[x.name])}</td><td class="r ${sgn(x.impact)}">${pct(x.impact)}</td></tr>`)),"c5")
     +panel("PM ASSISTANT",`<div class="in scroll">${rep?md(rep.body):'<span class="dim">No written advice for this proposal.</span>'}</div>`,"c7")},
 
- MACRO(){const m=S.macro?.result;if(!m)return panel("MACRO BOARD",'<div class="empty">Not run yet. Type /morning-meeting in Claude Code.</div>');
+ MACRO(){const m=S.macro?.result;if(!m)return panel("MACRO BOARD",'<div class="empty">Not run yet. Say “morning meeting” in Jiuwen.</div>');
    const groups=[...new Set(m.readings.map(r=>r.group))],sel=m.readings.find(r=>r.id===pick.MACRO)||m.readings.find(r=>r.id==="DGS10");
    const cell=(r,k)=>`<td class="r ${sgn(r[k])}">${plus(r[k],2)}${r[k]!=null&&r.unit==="price"?"%":""}</td>`;
    const rows=groups.flatMap(g=>[`<tr><td colspan="8" style="background:#1a1204;color:var(--amber)">${esc(g.toUpperCase().replace("-"," "))}</td></tr>`,...m.readings.filter(r=>r.group===g).map(r=>`<tr class="pick ${r.id===sel.id?"sel":""}" data-pick="${r.id}" tabindex="0"><td class="white">${esc(r.name)}</td><td class="r white">${num(r.value)}</td>${cell(r,"chg_1d")}${cell(r,"chg_1w")}${cell(r,"chg_1m")}<td class="r ${Math.abs(r.z)>=2?"warn":"dim"}">${plus(r.z,1)}</td><td class="${r.state==="ok"?"dim":"warn"}">${r.date?day(r.date):"missing"}${r.state==="stale"?" old":""}</td><td>${spark(r.spark)}</td></tr>`)]);
@@ -143,7 +143,7 @@ const VIEWS={
    +panel("ASSUMPTIONS",table(["ID","State","Assumption","Evidence","Holds while",">Now","By"],S.assumptions.filter(a=>!f||JSON.stringify(a).toLowerCase().includes(f)).map(a=>`<tr><td class="cy">${a.strategy_id}</td><td>${tag(a.checked_at||!a.trigger?a.status:"not checked")}</td><td>${esc(a.text)}</td><td class="dim">${esc(a.evidence)}</td><td>${esc(rule(a.trigger))}</td><td class="r">${num(a.last_value)}</td><td class="dim">${esc(a.author)}</td></tr>`)))},
 
  HELP(){return panel("COMMANDS",`<div class="in">${table(["Type","What it does"],[["DESK, IDEAS, QR, EXEC, PORT, MACRO, MEM","Open a screen (or press F1 to F7)"],["12","Open strategy 12 wherever it is in the process"],["RESEARCH 12","Send idea 12 to the QR"],["EXECUTE 12","Send strategy 12 to Execution"],["APPROVE 12","Approve strategy 12"],["REJECT 12 too crowded","Reject with a reason"],["FIND gold","Search the history"]].map(([a,b])=>`<tr><td class="white">${esc(a)}</td><td>${esc(b)}</td></tr>`))}
-   <h3>In Claude Code</h3><p>/morning-meeting starts the day. /work-queue runs what you queued here. /portfolio asks for portfolio advice.</p></div>`)}
+   <h3>In Jiuwen</h3><p>Say “morning meeting” to start the day, “work queue” to run what you queued here, and “portfolio” for portfolio advice.</p></div>`)}
 };
 
 function holdings(){return book?table(["Instrument","Held as",">Units",">Value",">Weight",">Profit"],book.positions.map(p=>`<tr><td class="white">${esc(p.ticker)}</td><td>${esc(p.contract)}</td><td class="r">${num(p.units,0)}</td><td class="r">${usd(p.usd)}</td><td class="r">${pct(p.usd/book.nav)}</td><td class="r ${sgn(p.pnl)}">${usd(p.pnl)}</td></tr>`),"All cash. Positions appear once you accept a portfolio."):'<div class="empty">Pricing…</div>'}
@@ -229,7 +229,7 @@ async function render(){const mine=++turn;after=[];chrome();
 function go(n,id){screen=n;if(id!=null)pick[n]=id;location.hash=n;window.scrollTo(0,0);render()}
 function open_(id){const s=S.strategies.find(x=>x.id===id);if(!s)return say(`There is no strategy ${id}.`,true);
   if(ON.IDEAS.includes(s.status))go("IDEAS",id);else if(ON.EXEC.includes(s.status)||s.execution)go("EXEC",id);else if(s.backtest)go("QR",id);else{filter=s.title;go("MEM")}}
-const DONE={research:"sent to the QR. Type /work-queue in Claude Code to run it.",execution:"sent to Execution. Type /work-queue in Claude Code to run it.",approve:"approved. Type /portfolio in Claude Code for weights.",reject:"rejected and remembered.",retire:"retired. Type /portfolio in Claude Code to rebalance.",reopen_holdout:"holdout reopened. Type /work-queue in Claude Code."};
+const DONE={research:"sent to the QR. Say “work queue” in Jiuwen to run it.",execution:"sent to Execution. Say “work queue” in Jiuwen to run it.",approve:"approved. Say “portfolio” in Jiuwen for weights.",reject:"rejected and remembered.",retire:"retired. Say “portfolio” in Jiuwen to rebalance.",reopen_holdout:"holdout reopened. Say “work queue” in Jiuwen."};
 async function act(id,action,reason=""){try{await api("/api/decide",{id,action,reason});say(`Strategy ${id} ${DONE[action]}`);main.querySelectorAll("input").forEach(i=>i.value="");await refresh()}catch(e){say(e.message,true)}}
 
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-act],[data-port-act],[data-go],[data-pick]");if(!t)return;

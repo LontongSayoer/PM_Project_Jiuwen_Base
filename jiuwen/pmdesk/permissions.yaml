@@ -1,11 +1,10 @@
 # PM Desk — Jiuwen permission rules snippet
 #
-# Purpose: replace the Claude Code PreToolUse hook (.claude/settings.json + hooks/guard.py)
-# with Jiuwen's own permission engine. Add the `rules:` entries below to the `permissions.rules`
+# Purpose: the desk's mechanical guardrails, using Jiuwen's own permission engine. Add the `rules:` entries below to the `permissions.rules`
 # list in ~/.jiuwenswarm/config/config.yaml (keep the existing builtin rules). Then reload/restart
 # the Jiuwen agent for changes to take effect.
 #
-# Semantics follow the desk's CLAUDE.md:
+# Semantics follow the desk rules in jiuwen/pmdesk/SKILL.md:
 #   - Only the PM records decisions  ->  `./desk decide` always asks the PM.
 #   - The database goes through the CLI  ->  direct sqlite3 access is denied.
 #   - The PM starts the dashboard and quantmind install  ->  those ask.
@@ -51,14 +50,14 @@ rules:
     severity: HIGH
 
   - id: pmdesk_guardrails_edit_ask
-    description: "PM Desk: config/ (rules), hooks/, pmdesk/backtest/ (engine) are PM-editable only"
+    description: "PM Desk: config/ (rules), jiuwen/ (skill + role cards), pmdesk/backtest/ (engine) are PM-editable only"
     tools: [bash, write_file, edit_file]
     match_type: file
-    pattern: "**/{config,hooks,pmdesk/backtest}/**"
+    pattern: "**/{config,jiuwen,pmdesk/backtest}/**"
     severity: HIGH
 
 # Notes
 # - `severity: HIGH` -> the permission engine asks in normal mode; use `action: deny` only for
 #   things that must never happen (e.g. opening the DB directly).
-# - These rules mirror hooks/guard.py's checks. They are a mechanical layer; the real safety
-#   comes from the engine guardrails + the role cards forbidding `./desk decide`.
+# - These rules are a mechanical layer; the real safety comes from the engine guardrails +
+#   the role cards forbidding `./desk decide`.

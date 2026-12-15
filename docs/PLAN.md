@@ -26,31 +26,31 @@ You want a daily investment desk where agents do the work and you make every dec
 | Strict, frozen typed records | same file | Strategy spec is frozen and hashed before testing |
 | Provenance and content hashes | `SourceRef`, `ArtifactMeta` | Every result stores its data, code and config hashes |
 | One fixed verification script | `scripts/verify.sh` | Pass/fail gates computed by code, not by the agent |
-| Hook that blocks bypassing checks | `scripts/hooks/pre_tool_use_no_bypass.py` | Hook protecting guardrails, holdout and your decisions |
+| Hook that blocks bypassing checks | `scripts/hooks/pre_tool_use_no_bypass.py` | Jiuwen permission rules protecting guardrails, holdout and your decisions |
 
 ## Daily workflow
 
 ```
-/morning-meeting
+morning meeting
   ├─ Risk Management: macro changes → effect on holdings and assumptions
   └─ 3 Analysts: read strategy database → novelty check → 1 proposal each
                          │
 YOU ── reject + reason ──┤ (stored, never re-proposed)
-    └─ interesting ─► /research ID ─► QR: spec → backtest → gates → report
+    └─ interesting ─► research ID ─► QR: spec → backtest → gates → report
 YOU ── reject + reason ──┤
-    └─ satisfied ──► /execution ID ─► EXECUTABLE / CONDITIONAL / NOT, and why
+    └─ satisfied ──► execution ID ─► EXECUTABLE / CONDITIONAL / NOT, and why
 YOU ── reject + reason ──┤
-    └─ approve ────► /portfolio ─► PM_assistant: proposed weights, and why
+    └─ approve ────► portfolio ─► PM_assistant: proposed weights, and why
 YOU ── accept / reject the new portfolio ─► paper holdings updated
 ```
 
-- Decisions are buttons on the dashboard, with equivalent commands (`/reject 12 "too crowded"`, `/approve 12`). A rejection can't be saved without a reason, at any stage.
-- The dashboard records decisions and shows what is waiting. Agents run only when you type a command in Claude Code, so a click never starts usage. `/work-queue` runs everything you have queued.
+- Decisions are buttons on the dashboard, with equivalent commands in Jiuwen ("reject 12 too crowded", "approve 12"). A rejection can't be saved without a reason, at any stage.
+- The dashboard records decisions and shows what is waiting. Agents run only when you say a command in Jiuwen, so a click never starts usage. "work queue" runs everything you have queued.
 - No real orders and no broker connection.
 
-## Agents (`.claude/agents/`)
+## Agents (`jiuwen/pmdesk/roles/`)
 
-Subagents can't talk to you or to each other directly, so the main Claude Code session coordinates and the database carries the handoffs.
+Subagents can't talk to you or to each other directly, so the main Jiuwen session coordinates and the database carries the handoffs.
 
 | Agent | Job | Cannot |
 |---|---|---|
@@ -64,8 +64,7 @@ Subagents can't talk to you or to each other directly, so the main Claude Code s
 
 ```
 PM_Project/
-├── CLAUDE.md                  desk rules for every agent
-├── .claude/{agents,commands,settings.json}
+├── jiuwen/pmdesk/             SKILL.md (desk rules, commands), roles/, permissions.yaml
 ├── config/                    mandate.yaml, guardrails.yaml, costs.yaml, macro_series.yaml
 ├── pmdesk/
 │   ├── models.py  db.py  cli.py       typed records, SQLite, the only write path for agents
@@ -77,7 +76,7 @@ PM_Project/
 │   └── dashboard/                     Flask app, templates, static
 ├── strategies/<id>/           spec.yaml, signal.py, report.md
 ├── memory/                    assumptions and desk history (readable, in git)
-├── hooks/guard.py   scripts/verify.sh   tests/
+├── scripts/verify.sh   tests/
 └── data/                      database and price cache (git-ignored)
 ```
 
@@ -151,8 +150,8 @@ The QR decides per strategy and records the choice and reason in `spec.yaml` (`u
 
 Reuses the bundled Chart.js in `news_pipeline/dashboard/static/vendor/` and the chart embeds from your Macro Market Board.
 
-### 7. Protection hook
-`hooks/guard.py` follows quant-mind's hook. It stops agents from editing `guardrails.yaml`, `costs.yaml` or the engine during desk work, writing to the database outside the CLI, opening the holdout twice, or recording a decision as you. As in quant-mind, it is a mechanical check: it catches normal shortcuts, not deliberately disguised commands. Hashes stored with each result make later tampering visible.
+### 7. Protection rules
+`jiuwen/pmdesk/permissions.yaml` follows the idea of quant-mind's hook, using Jiuwen's permission engine. Agents must ask before editing `config/`, the skill or the engine, can't open the database outside the CLI, and every decision asks you first. The engine itself refuses a second holdout opening. As in quant-mind, it is a mechanical check: it catches normal shortcuts, not deliberately disguised commands. Hashes stored with each result make later tampering visible.
 
 ## Known limits
 - **Single stocks:** free data omits delisted companies, which flatters results. These backtests can score no higher than PASS WITH CAVEATS.
@@ -166,7 +165,7 @@ Reuses the bundled Chart.js in `news_pipeline/dashboard/static/vendor/` and the 
 1. Project setup, typed records, database, CLI, novelty check, memory export.
 2. Data loaders and backtest engine, with guardrail tests written first; then the quantmind bridge.
 3. Macro monitor, execution checks, portfolio optimizer.
-4. Agents, commands, `CLAUDE.md`, protection hook.
+4. Jiuwen skill: role cards, command procedures, permission rules.
 5. Dashboard.
 6. Full dry run, then a README covering daily use.
 
@@ -178,6 +177,6 @@ Work goes on a `feat/pm-desk` branch with local commits per stage. I won't push 
 - **Engine accuracy:** SPY buy-and-hold matches an independent calculation; a hand-computed five-day example matches to the cent.
 - **quantmind bridge:** an item published after the signal time, or with no `available_at`, is refused; a small live news collection reaches the engine; price-only backtests run with quantmind not installed.
 - **Novelty:** a reworded rejected idea is refused and a genuinely different one is accepted.
-- **Hook:** an agent's attempt to edit guardrails or record your decision is blocked.
-- **End to end, on a separate test database:** run `/morning-meeting`, reject one idea, take another through QR, Execution and PM_assistant, accept the portfolio, and re-run Risk Management to see holdings impact. Then confirm the next meeting avoids the rejected idea.
+- **Permission rules:** an agent's attempt to edit guardrails or record your decision is stopped or sent to you.
+- **End to end, on a separate test database:** say "morning meeting", reject one idea, take another through QR, Execution and PM_assistant, accept the portfolio, and re-run Risk Management to see holdings impact. Then confirm the next meeting avoids the rejected idea.
 - **Dashboard:** open every screen in a browser, exercise each button, and confirm the database matches.

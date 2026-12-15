@@ -1,13 +1,12 @@
 # Running PM Desk on Jiuwen
 
-This desk was originally built for Claude Code (`.claude/agents`, `.claude/commands`, a
-PreToolUse hook). It runs on Jiuwen too, with **no changes to the engine**. Only the
-orchestration layer is different: a skill (`jiuwen/pmdesk/SKILL.md`) replaces the Claude
-glue. This page is the setup and day-to-day guide for the Jiuwen path.
+The desk runs on Jiuwen. A skill (`jiuwen/pmdesk/SKILL.md`) tells Jiuwen how to run the
+meeting, start the role agents and ask you before every decision. The Python engine does the
+work. This page is the setup and day-to-day reference.
 
 > **Quick start:** for the plain-English daily workflow, read `jiuwen/USER_GUIDE.md` first.
 
-## What stays the same
+## What the engine does
 
 - The whole `pmdesk/` Python engine: SQLite DB, novelty check, backtest guardrails, execution
   sizing, macro board, portfolio optimizer, Flask dashboard, `./desk` CLI, `scripts/verify.sh`.
@@ -22,11 +21,13 @@ glue. This page is the setup and day-to-day guide for the Jiuwen path.
    or use the platform's skill installer so `SKILL.md` becomes discoverable.
 2. **Add permission rules.** Append the `rules:` entries from
    `jiuwen/pmdesk/permissions.yaml` to the `permissions.rules` list in
-   `~/.jiuwenswarm/config/config.yaml`, then restart/reload the Jiuwen agent. This gives the
-   Claude hook's behaviour: `./desk decide` asks the PM, direct DB access is denied, and the
-   dashboard / quantmind install are PM-started.
-3. **Environment.** The repo's `.venv` (and `.venv-quantmind` for news/paper work) is already
-   set up. Verify with `./scripts/verify.sh` (ruff + offline tests, ~3s).
+   `~/.jiuwenswarm/config/config.yaml`, then restart/reload the Jiuwen agent. With these,
+   `./desk decide` asks the PM, direct DB access is denied, and the dashboard / quantmind
+   install are PM-started.
+3. **Environment.** Create the Python environment (Python 3.13 or newer), then check it:
+   `python3.13 -m venv .venv`, `.venv/bin/pip install -e ".[dev]"`, `./scripts/verify.sh`
+   (ruff + offline tests, a few seconds). For news/paper work, `./desk quantmind install`
+   creates `.venv-quantmind`.
 
 ## Your day on Jiuwen
 
@@ -45,24 +46,20 @@ The main agent is the orchestrator: it runs `./desk` commands, spawns the role s
 (`jiuwen/pmdesk/roles/*.md`), and — critically — calls `ask_user` before **every**
 `./desk decide ...`. Subagents are forbidden from running `./desk decide` at all.
 
-## How the guardrails map
+## Where the guardrails live
 
-| Claude mechanism | Jiuwen replacement |
-|---|---|
-| `.claude/agents/*.md` | `jiuwen/pmdesk/roles/*.md` role cards, dispatched to general-purpose subagents |
-| `.claude/commands/*.md` | Command procedures in `SKILL.md`; plain-text triggers instead of slashes |
-| `.claude/settings.json` permissions | `jiuwen/pmdesk/permissions.yaml` → `config.yaml` rules |
-| `hooks/guard.py` PreToolUse hook | No direct equivalent; replaced by (a) engine-side hashes/triggers (unchanged), (b) permission rules, (c) role-card forbiddens |
-| `WebSearch` / `WebFetch` | `paid_search` / `free_search` / `fetch_webpage` |
-
-The engine-side protections (append-only tables, frozen/hashed specs, one holdout opening,
-trial counting, look-ahead replays) are code and tests — they work identically on Jiuwen.
+| Layer | Where | What it does |
+|---|---|---|
+| Role cards | `jiuwen/pmdesk/roles/*.md` | Each agent's job and what it must never do, run as general-purpose subagents |
+| Command procedures | `jiuwen/pmdesk/SKILL.md` | Plain-text commands; `ask_user` before every decision |
+| Permission rules | `jiuwen/pmdesk/permissions.yaml` → `config.yaml` | Decisions ask you; direct DB access denied; rule files ask before edits |
+| Engine checks | `pmdesk/` (code + tests) | Append-only tables, frozen/hashed specs, one holdout opening, trial counting, look-ahead replays |
 
 ## Optional scheduling
 
-A disabled cron job `pmdesk-morning-meeting` (weekdays 09:00 Asia/Shanghai) is registered for
-the morning meeting. The design is "you type a command", so it ships **off**; enable it in the
-Jiuwen cron UI if you want a daily prompt. Even then, the PM still makes every decision.
+The desk is designed for "you type a command", so nothing is scheduled. If you want a daily
+prompt, add a cron job in Jiuwen's cron UI that says "morning meeting" (for example weekdays
+at 09:00). Even then, the PM still makes every decision.
 
 ## End-to-end check (isolated database)
 
@@ -80,11 +77,11 @@ export PMDESK_HOME=/tmp/pmdesk_e2e
 ./desk dashboard          # http://127.0.0.1:5050
 ```
 
-## Known limits (same as Claude)
+## Known limits
 
-- No PreToolUse hook in Jiuwen: prompt rules + permission rules + engine checks are strong, but
-  a deliberately disguised command is a caveat (the README already admits this for the hook).
+- Prompt rules + permission rules + engine checks stop ordinary shortcuts, but a deliberately
+  disguised command could get past the permission rules (the README notes this too).
 - Subagents inherit a broad toolset; role boundaries are prompt-based unless you later register
   permanent experts with `agent-creator`.
-- Web research uses `paid_search`/`fetch_webpage` instead of Claude's `WebSearch` — same
-  source-and-date discipline applies.
+- Web research uses `paid_search`/`free_search`/`fetch_webpage`. Every figure still needs its
+  source and date.

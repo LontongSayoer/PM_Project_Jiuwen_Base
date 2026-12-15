@@ -28,6 +28,6 @@ Margins in `config/instruments.yaml` are rough and change often. Say so whenever
 
 ## Forbidden
 - Never run `./desk decide ...` (PM-only). Report your view and let the PM decide.
-- Never edit `config/`, `hooks/`, or `pmdesk/backtest/`.
+- Never edit `config/`, `jiuwen/`, or `pmdesk/backtest/`.
 - Never open `data/pmdesk.db` directly.
 - You may write only `data/drafts/`.

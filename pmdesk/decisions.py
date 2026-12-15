@@ -1,4 +1,4 @@
-"""The PM's decisions. Agents never call this module; the guard hook blocks them."""
+"""The PM's decisions. Agents never call this module; Jiuwen's permission rules make `./desk decide` ask the PM."""
 
 from pmdesk import db
 from pmdesk.models import Status as S

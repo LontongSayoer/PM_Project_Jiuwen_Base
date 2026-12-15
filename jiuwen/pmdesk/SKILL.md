@@ -6,7 +6,7 @@ description: |
 
 # PM Desk — Jiuwen orchestration layer
 
-This skill makes the desk's Claude-Code workflow run on the Jiuwen platform. The `pmdesk/` Python engine, the `./desk` CLI, the SQLite database, `config/`, and the dashboard are **unchanged and Claude-agnostic**. What this skill replaces is the Claude-specific glue: `.claude/agents/*`, `.claude/commands/*`, `.claude/settings.json`, `hooks/guard.py`, and `CLAUDE.md`.
+This skill runs the desk on the Jiuwen platform. It holds the desk rules, the command procedures and the role cards. The `pmdesk/` Python engine, the `./desk` CLI, the SQLite database, `config/` and the dashboard do the actual work.
 
 The user is the portfolio manager (PM) and makes **every** decision. Agents research, test and advise. No real orders are placed.
 
@@ -35,24 +35,23 @@ The user is the portfolio manager (PM) and makes **every** decision. Agents rese
 
 Subagents can't talk to each other or to the PM. The main session starts them, and the database carries results between them.
 
-## Jiuwen tool mapping (vs Claude Code)
+## Jiuwen tools
 
-| Claude Code | Jiuwen equivalent |
+| Need | Tool |
 |---|---|
-| `WebSearch` / `WebFetch` | `paid_search` / `free_search` + `fetch_webpage` |
-| `Read` | `read_file` |
-| `Write` / `Edit` | `write_file` / `edit_file` |
-| `Bash` | `bash` |
-| `.claude/agents/*.md` | `jiuwen/pmdesk/roles/*.md` (role cards, below) |
-| `.claude/commands/*.md` | Command procedures in this file |
-| `.claude/settings.json` + `hooks/guard.py` | Jiuwen permission rules (`jiuwen/pmdesk/permissions.yaml`) + engine-side guardrails |
-| `CLAUDE.md` | This skill |
+| Web research | `paid_search` / `free_search` + `fetch_webpage` |
+| Read files | `read_file` |
+| Write files | `write_file` / `edit_file` |
+| Desk commands | `bash` (only `./desk` and simple read commands) |
+| Agent instructions | `jiuwen/pmdesk/roles/*.md` (role cards, below) |
+| Command steps | Command procedures in this file |
+| Guardrails | Jiuwen permission rules (`jiuwen/pmdesk/permissions.yaml`) + engine-side checks |
 
 ## Orchestration (main agent)
 
 When the PM asks for a command:
 
-1. **Decide whether the action is a PM decision.** If it needs `./desk decide ...`, do NOT run it yet — present the state to the PM and call `ask_user`. Only record after the PM confirms. This is the Jiuwen replacement for Claude's `ask` permission on `Bash(./desk decide:*)`.
+1. **Decide whether the action is a PM decision.** If it needs `./desk decide ...`, do NOT run it yet — present the state to the PM and call `ask_user`. Only record after the PM confirms. The `pmdesk_decide_ask` permission rule backs this up.
 2. **Run the CLI first, then spawn the role subagent** (role card in `roles/`), so the subagent works from live `./desk` output.
 3. **Present results with the verdict first**, short sentences, figures sourced and dated. End with the PM's options.
 4. Subagents: spawn with `subagent_type=general-purpose` and a `task_description` that embeds the role card's instructions (the subagent can `read_file` the role card at the absolute repo path). Spawn independent roles in parallel; `subagent_wait` on all at once.
@@ -98,7 +97,7 @@ When the PM asks for a command:
 
 - Main session: `ask_user` before every `./desk decide ...`, and before `--pm-approved`.
 - Subagents: role cards forbid `./desk decide ...` outright.
-- The engine still enforces: append-only DB tables, frozen/hashed specs, one holdout opening (PM-only reopen), trial counting, look-ahead replays — none of these depend on the Claude hook.
+- The engine still enforces: append-only DB tables, frozen/hashed specs, one holdout opening (PM-only reopen), trial counting, look-ahead replays. These are code and work whatever the permission settings.
 - Mechanical permission rules to add in Jiuwen `config.yaml`: see `jiuwen/pmdesk/permissions.yaml`.
 
 ## Writing for the PM
