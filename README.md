@@ -1,42 +1,56 @@
 # PM Desk
 
-A paper-trading desk where you are the portfolio manager. Agents propose, test and advise. You make every decision. No real orders are placed.
+A paper-trading desk where you are the portfolio manager (PM). AI agents propose, test and advise; you make every decision. No real orders are placed.
 
-The desk runs on **Jiuwen**. You talk to it in plain words ("morning meeting", "research 12"), and Jiuwen runs the agents through the desk skill in `jiuwen/pmdesk/`. For a step-by-step guide, read `jiuwen/USER_GUIDE.md`.
+The desk runs on **Jiuwen**. You talk to it in plain words, such as "morning meeting" or "research 12", and Jiuwen starts the right agents for you.
 
-## Set up (once)
+## Get started
+
+### 1. Clone the repo and set it up (once)
 
 ```bash
-python3.13 -m venv .venv   # needs Python 3.13 or newer
+git clone https://github.com/LontongSayoer/PM_Project_Jiuwen_Base.git
+cd PM_Project_Jiuwen_Base
+
+# Python environment (needs Python 3.13 or newer)
+python3.13 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-./scripts/verify.sh
+./scripts/verify.sh                      # quick offline check, a few seconds
+
+# Install the desk skill into Jiuwen
+mkdir -p ~/.jiuwenswarm/agent/workspace/skills
+cp -r jiuwen/pmdesk ~/.jiuwenswarm/agent/workspace/skills/pmdesk
 ```
 
-Then connect it to Jiuwen:
+Then add the permission rules: copy the entries under `rules:` in `jiuwen/pmdesk/permissions.yaml` into the `permissions.rules` list in `~/.jiuwenswarm/config/config.yaml` (keep the rules already there), and restart Jiuwen. These rules make Jiuwen ask you before any decision is recorded and stop agents from opening the database directly.
 
-1. **Install the desk skill.** Copy `jiuwen/pmdesk/` to `~/.jiuwenswarm/agent/workspace/skills/pmdesk/`, or use Jiuwen's skill installer.
-2. **Add the permission rules.** Append the `rules:` entries from `jiuwen/pmdesk/permissions.yaml` to `permissions.rules` in `~/.jiuwenswarm/config/config.yaml`, then restart Jiuwen. These make every decision ask you first and stop agents opening the database directly.
-3. **Open this folder in Jiuwen** and talk to the desk.
+### 2. Open the folder in Jiuwen and say "morning meeting"
 
-More detail: `jiuwen/RUNNING_ON_JIUWEN.md`.
+The risk manager refreshes 45 macro indicators and checks every stored strategy assumption, then three analysts each propose one new strategy.
 
-## Your day
+### 3. Say "dashboard"
 
-1. **Open the dashboard:** `./desk dashboard`, then go to http://127.0.0.1:5050.
-2. **In Jiuwen, say "morning meeting".** Risk Management updates the macro board, then three analysts each propose one new strategy.
-3. **Decide** on the dashboard or in Jiuwen.
+Opens the dashboard at http://127.0.0.1:5050, showing the macro board, open ideas, backtest results and holdings.
 
-| You want to | Say in Jiuwen | Or on the dashboard |
-|---|---|---|
-| Test an idea | "research 12" | SEND TO QR, then say "work queue" |
-| Check it can be traded | "execution 12" | SEND TO EXECUTION, then say "work queue" |
-| Approve it | "approve 12" | APPROVE |
-| Get portfolio weights | "portfolio" | |
-| Accept the weights | "portfolio accept 3" | ACCEPT |
-| Reject, at any stage | "reject 12 too crowded" | type a reason, REJECT |
-| Run what you queued on the dashboard | "work queue" | |
+## Commands
 
-Dashboard buttons only record decisions. Agents run only when you say a command in Jiuwen. Jiuwen asks you to confirm every decision before it is recorded, which is what stops an agent deciding for you.
+Type these in Jiuwen. Every command that records a decision asks you to confirm first.
+
+| Say in Jiuwen | What happens |
+|---|---|
+| `morning meeting` | Macro board refreshed, desk status OK / WATCH / ACT, three new proposals |
+| `research 12` | The quant researcher backtests idea 12 under the guardrails and gives a verdict |
+| `execution 12` | The execution analyst checks whether idea 12 can be traded at $1M |
+| `approve 12` | Approves idea 12 |
+| `portfolio` | The PM assistant proposes portfolio weights and explains them |
+| `portfolio accept 3` | Accepts proposed portfolio 3 (paper holdings change) |
+| `reject 12 too crowded` | Rejects idea 12 at any stage; the reason is shown to future analysts |
+| `work queue` | Runs everything you queued on the dashboard |
+| `dashboard` | Opens the dashboard |
+
+Dashboard buttons only record or queue your decisions. Agents run only when you type a command in Jiuwen.
+
+For a step-by-step walkthrough, see `jiuwen/USER_GUIDE.md`; for setup details, see `jiuwen/RUNNING_ON_JIUWEN.md`.
 
 ## The agents
 
