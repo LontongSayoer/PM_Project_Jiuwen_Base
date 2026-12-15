@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 
 from flask import Flask, jsonify, render_template, request
 
-from pmdesk import db, decisions, memory, novelty, portfolio
+from pmdesk import db, decisions, memory, novelty, portfolio, trades
 from pmdesk.settings import DeskError, config
 
 LOCAL = {"127.0.0.1", "localhost"}
@@ -82,6 +82,11 @@ def create_app() -> Flask:
     @app.get("/api/strategy/<int:strategy_id>")
     def api_strategy(strategy_id):
         return jsonify(detail(strategy_id))
+
+    @app.get("/api/strategy/<int:strategy_id>/trades")
+    def api_trades(strategy_id):
+        with db.connect(write=False) as con:
+            return jsonify(trades.chart_data(con, strategy_id))
 
     @app.get("/api/book")
     def api_book():
