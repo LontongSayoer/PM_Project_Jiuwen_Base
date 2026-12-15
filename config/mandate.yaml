@@ -1,0 +1,7 @@
+# The portfolio's rules. Only the PM edits this file.
+notional_usd: 1000000
+max_gross: 1.5            # sum of absolute weights
+target_vol: 0.10          # annualised ceiling on portfolio volatility
+max_sleeve_risk: 0.25     # one strategy may use at most this share of target_vol
+max_stress_loss: 0.15     # any scenario worse than this triggers ACT
+direction: long_short

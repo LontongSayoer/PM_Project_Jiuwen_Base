@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": ["Bash(./desk:*)", "Edit(data/drafts/**)", "Edit(strategies/**)", "WebSearch", "WebFetch"],
+    "ask": ["Bash(./desk decide:*)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/hooks/guard.py\"", "timeout": 10}]
+      }
+    ]
+  }
+}

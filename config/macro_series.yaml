@@ -1,0 +1,530 @@
+# Generated from the Macro Market Board. `lag_days` = days after the observation date before a
+# backtest may use the value. `unit: price` means changes are shown in %, otherwise in points.
+groups:
+- id: central-banks
+  title: Central banks
+  note: Policy rates set the price of money. Markets move on what banks are expected to do next.
+  series:
+  - id: DFF
+    name: Fed funds rate (effective)
+    provider: fred
+    code: DFF
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:DFF
+    embed: true
+    why: The overnight rate the Fed steers. It sets the cost of dollars worldwide, and through the peg HIBOR and
+      HK mortgages follow it.
+    watch: Direction of the next move and the dot plot.
+  - id: DFEDTARU
+    name: Fed target range (upper bound)
+    provider: fred
+    code: DFEDTARU
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:DFEDTARU
+    embed: true
+    why: The official ceiling the Fed announces at each meeting.
+    watch: Steps up mean hikes, steps down mean cuts.
+  - id: ECB_RATE
+    name: ECB deposit rate
+    provider: fred
+    code: ECBDFR
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: ECONOMICS:EUINTR
+    embed: false
+    why: Drives the euro and borrowing costs across Europe.
+    watch: Its gap with the Fed moves EUR/USD.
+  - id: BOJ_RATE
+    name: Bank of Japan rate
+    provider: fred
+    code: IRSTCI01JPM156N
+    freq: monthly
+    lag_days: 45
+    unit: pct
+    tv: ECONOMICS:JPINTR
+    embed: false
+    why: Years near zero funded the global yen carry trade.
+    watch: Hikes can trigger sudden carry-trade unwinds.
+  - id: CN_LPR
+    name: China benchmark rate
+    provider: manual
+    code: null
+    freq: monthly
+    lag_days: 1
+    unit: pct
+    tv: ECONOMICS:CNINTR
+    embed: false
+    why: The PBoC's main loan-rate signal for China's economy.
+    watch: Cuts and reserve-ratio moves signal stimulus for China and HK stocks.
+  - id: HKMA_BASE
+    name: HKMA base rate and HIBOR
+    provider: hkma
+    code: disc_win_base_rate
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: ECONOMICS:HKINBR
+    embed: false
+    why: Hong Kong rates move with the Fed because of the peg. HIBOR prices most HK mortgages.
+    watch: A big gap below US rates pulls the HKD toward 7.85.
+- id: bonds
+  title: Bonds and yield curve
+  note: The short end follows the central bank, and the long end reflects expectations. The gap between them is
+    the curve.
+  series:
+  - id: DTB3
+    name: US 3-month bill
+    provider: fred
+    code: DTB3
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:DTB3
+    embed: true
+    why: Tracks the Fed's policy rate almost one for one.
+    watch: Moves ahead of an expected hike or cut.
+  - id: DGS2
+    name: US 2-year yield
+    provider: fred
+    code: DGS2
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:DGS2
+    embed: true
+    why: The market's forecast of Fed policy over the next two years.
+    watch: Jumps on hot CPI or jobs data.
+  - id: DGS10
+    name: US 10-year yield
+    provider: fred
+    code: DGS10
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:DGS10
+    embed: true
+    why: Benchmark for valuing almost every asset.
+    watch: Sharp rises put pressure on growth and tech stocks.
+  - id: T10Y2Y
+    name: 2s10s spread
+    provider: fred
+    code: T10Y2Y
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:T10Y2Y
+    embed: true
+    why: 10-year minus 2-year. Below zero means the curve is inverted.
+    watch: How it re-steepens from inversion, and which end drives it.
+  - id: T10Y3M
+    name: 3m10y spread
+    provider: fred
+    code: T10Y3M
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:T10Y3M
+    embed: true
+    why: 10-year minus 3-month, the recession signal some Fed research prefers.
+    watch: How long and how deep any inversion is.
+  - id: DFII10
+    name: US 10-year real yield
+    provider: fred
+    code: DFII10
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:DFII10
+    embed: true
+    why: Yield after inflation, which matters most for gold and stock valuations.
+    watch: Falling real yields usually support gold.
+  - id: MORTGAGE30US
+    name: US 30-year mortgage rate
+    provider: fred
+    code: MORTGAGE30US
+    freq: weekly
+    lag_days: 7
+    unit: pct
+    tv: FRED:MORTGAGE30US
+    embed: true
+    why: Priced off the 10-year. Shows how rates reach households.
+    watch: Housing activity follows it with a lag.
+  - id: IRLTLT01JPM156N
+    name: Japan 10-year yield (monthly)
+    provider: fred
+    code: IRLTLT01JPM156N
+    freq: monthly
+    lag_days: 50
+    unit: pct
+    tv: FRED:IRLTLT01JPM156N
+    embed: true
+    why: Higher yields at home can pull Japanese money back from overseas markets.
+    watch: Breakouts to multi-year highs.
+  - id: IRLTLT01DEM156N
+    name: Germany 10-year yield (monthly)
+    provider: fred
+    code: IRLTLT01DEM156N
+    freq: monthly
+    lag_days: 50
+    unit: pct
+    tv: FRED:IRLTLT01DEM156N
+    embed: true
+    why: The eurozone's benchmark, driven by the ECB and European growth.
+    watch: Its gap with the US 10-year.
+- id: economy
+  title: Economic data
+  note: These releases tell central banks what to do next. Each surprise against the forecast moves yields first,
+    then everything else.
+  series:
+  - id: CPIAUCSL
+    name: US CPI (index)
+    provider: fred
+    code: CPIAUCSL
+    freq: monthly
+    lag_days: 48
+    unit: price
+    tv: FRED:CPIAUCSL
+    embed: true
+    why: Headline consumer prices. The steeper the line, the faster inflation is running.
+    watch: For the year-on-year rate, use the symbol link.
+  - id: CPILFESL
+    name: US core CPI (index)
+    provider: fred
+    code: CPILFESL
+    freq: monthly
+    lag_days: 48
+    unit: price
+    tv: FRED:CPILFESL
+    embed: true
+    why: Prices without food and energy, which shows the underlying trend.
+    watch: A slope that won't flatten means sticky inflation.
+  - id: PCEPILFE
+    name: US core PCE (index)
+    provider: fred
+    code: PCEPILFE
+    freq: monthly
+    lag_days: 65
+    unit: price
+    tv: FRED:PCEPILFE
+    embed: true
+    why: The Fed's preferred gauge. Its target is 2% a year.
+    watch: Whether the slope is easing toward 2% a year.
+  - id: T10YIE
+    name: 10-year breakeven inflation
+    provider: fred
+    code: T10YIE
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:T10YIE
+    embed: true
+    why: The inflation rate bond markets expect over the next 10 years.
+    watch: A rise well above 2.5% would worry the Fed.
+  - id: PAYEMS
+    name: Nonfarm payrolls (total jobs)
+    provider: fred
+    code: PAYEMS
+    freq: monthly
+    lag_days: 40
+    unit: price
+    tv: FRED:PAYEMS
+    embed: true
+    why: Total US jobs. Each month's change is the payrolls number.
+    watch: A flattening or falling line.
+  - id: UNRATE
+    name: US unemployment rate
+    provider: fred
+    code: UNRATE
+    freq: monthly
+    lag_days: 40
+    unit: pct
+    tv: FRED:UNRATE
+    embed: true
+    why: A steady rise has usually come with recessions.
+    watch: A rise of 0.5pt from the low is a classic warning.
+  - id: ICSA
+    name: Initial jobless claims
+    provider: fred
+    code: ICSA
+    freq: weekly
+    lag_days: 7
+    unit: price
+    tv: FRED:ICSA
+    embed: true
+    why: Weekly and timely, so the earliest sign of layoffs.
+    watch: A sustained climb rather than one-off spikes.
+  - id: SAHMREALTIME
+    name: Sahm rule recession indicator
+    provider: fred
+    code: SAHMREALTIME
+    freq: monthly
+    lag_days: 40
+    unit: pct
+    tv: FRED:SAHMREALTIME
+    embed: true
+    why: Built from the unemployment rate. Readings of 0.5 or more have marked past recessions.
+    watch: Moves toward 0.5.
+  - id: INDPRO
+    name: US industrial production
+    provider: fred
+    code: INDPRO
+    freq: monthly
+    lag_days: 50
+    unit: price
+    tv: FRED:INDPRO
+    embed: true
+    why: Factory, mining and utility output. A stand-in for the ISM PMI, which free charts don't carry.
+    watch: Turning points in the trend.
+  - id: A191RL1Q225SBEA
+    name: US real GDP growth (annualised)
+    provider: fred
+    code: A191RL1Q225SBEA
+    freq: quarterly
+    lag_days: 125
+    unit: pct
+    tv: FRED:A191RL1Q225SBEA
+    embed: true
+    why: Total output each quarter. It comes out late, but defines a recession.
+    watch: Two weak quarters in a row.
+  - id: RSAFS
+    name: US retail sales
+    provider: fred
+    code: RSAFS
+    freq: monthly
+    lag_days: 50
+    unit: price
+    tv: FRED:RSAFS
+    embed: true
+    why: Consumers are about two-thirds of the US economy.
+    watch: A stalling line.
+  - id: CN_PMI
+    name: China NBS manufacturing PMI
+    provider: manual
+    code: null
+    freq: monthly
+    lag_days: 1
+    unit: index
+    tv: ECONOMICS:CNBCOI
+    embed: false
+    why: The key read on China's factories. It moves HK stocks and copper.
+    watch: Above or below 50.
+- id: currencies
+  title: Currencies
+  note: Money flows toward higher rates and safety. A strong dollar tightens conditions for the rest of the world.
+  series:
+  - id: DXY
+    name: US dollar index (DXY)
+    provider: yahoo
+    code: DX-Y.NYB
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: CAPITALCOM:DXY
+    embed: true
+    why: The dollar against six major currencies, mostly the euro.
+    watch: A rising dollar weighs on commodities and emerging markets.
+  - id: USDJPY
+    name: USD/JPY
+    provider: yahoo
+    code: USDJPY=X
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: FX:USDJPY
+    embed: true
+    why: Driven by the US–Japan rate gap. It's the carry-trade gauge.
+    watch: Sharp falls signal carry unwinds.
+  - id: EURUSD
+    name: EUR/USD
+    provider: yahoo
+    code: EURUSD=X
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: FX:EURUSD
+    embed: true
+    why: The most traded pair. It reflects Fed vs ECB policy.
+    watch: Moves after each rate decision.
+  - id: USDCNY
+    name: USD/CNY (onshore, standing in for CNH)
+    provider: yahoo
+    code: CNY=X
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: FX_IDC:USDCNH
+    embed: true
+    why: Offshore yuan. Weakness signals China stress or easing.
+    watch: Fast moves around policy news.
+  - id: USDHKD
+    name: USD/HKD
+    provider: yahoo
+    code: HKD=X
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: FX_IDC:USDHKD
+    embed: true
+    why: Pegged between 7.75 and 7.85.
+    watch: Near 7.85 means outflows and tighter HK liquidity.
+- id: commodities
+  title: Commodities
+  note: Oil feeds inflation, gold reflects fear and real rates, and copper tracks industry.
+  series:
+  - id: WTI
+    name: WTI crude oil
+    provider: yahoo
+    code: CL=F
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: TVC:USOIL
+    embed: true
+    why: US oil benchmark. It feeds into inflation and transport costs.
+    watch: Spikes can delay rate cuts.
+  - id: BRENT
+    name: Brent crude oil
+    provider: yahoo
+    code: BZ=F
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: TVC:UKOIL
+    embed: true
+    why: Global oil benchmark, sensitive to the Middle East and OPEC+.
+    watch: OPEC+ meetings and supply shocks.
+  - id: GOLD
+    name: Gold
+    provider: yahoo
+    code: GC=F
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: TVC:GOLD
+    embed: true
+    why: Safe haven that moves against real yields and the dollar.
+    watch: Central bank buying and fear spikes.
+  - id: COPPER
+    name: Copper ("Dr. Copper")
+    provider: yahoo
+    code: HG=F
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: OANDA:XCUUSD
+    embed: true
+    why: Industrial demand gauge, heavily tied to China.
+    watch: Breaks in trend alongside China data.
+- id: risk
+  title: Risk and sentiment
+  note: How nervous investors are. Credit often warns before stocks do.
+  series:
+  - id: VIX
+    name: VIX (fear index)
+    provider: yahoo
+    code: ^VIX
+    freq: daily
+    lag_days: 0
+    unit: index
+    tv: CAPITALCOM:VIX
+    embed: true
+    why: Expected S&P 500 volatility over the next 30 days.
+    watch: Under 15 is calm, over 30 is stress.
+  - id: BAMLH0A0HYM2
+    name: High-yield credit spread
+    provider: fred
+    code: BAMLH0A0HYM2
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:BAMLH0A0HYM2
+    embed: true
+    why: Extra yield that junk-rated companies pay over Treasuries.
+    watch: Widening while stocks rise is a warning.
+  - id: BAMLC0A0CM
+    name: Investment-grade spread
+    provider: fred
+    code: BAMLC0A0CM
+    freq: daily
+    lag_days: 1
+    unit: pct
+    tv: FRED:BAMLC0A0CM
+    embed: true
+    why: The same measure for safer, higher-rated companies.
+    watch: Sudden jumps signal funding stress.
+  - id: NFCI
+    name: Financial conditions (Chicago Fed)
+    provider: fred
+    code: NFCI
+    freq: weekly
+    lag_days: 7
+    unit: index
+    tv: FRED:NFCI
+    embed: true
+    why: Rates, spreads and volatility combined. Above zero means tighter than average.
+    watch: A fast rise means money is getting harder to borrow.
+- id: stocks
+  title: Stock markets
+  note: In the end, stocks follow profits, discounted by rates and risk.
+  series:
+  - id: SPX
+    name: S&P 500
+    provider: yahoo
+    code: ^GSPC
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: FOREXCOM:SPXUSD
+    embed: true
+    why: US large caps, the world's main risk barometer.
+    watch: 200-day moving average and earnings season.
+  - id: NDX
+    name: Nasdaq 100
+    provider: yahoo
+    code: ^NDX
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: FOREXCOM:NSXUSD
+    embed: true
+    why: Tech-heavy, so the most sensitive to rates.
+    watch: Its reaction to the 10-year yield.
+  - id: HSI
+    name: Hang Seng
+    provider: yahoo
+    code: ^HSI
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: OANDA:HK33HKD
+    embed: true
+    why: Hong Kong stocks, driven by China policy and US rates.
+    watch: Moves on Beijing stimulus news.
+  - id: NIKKEI
+    name: Nikkei 225
+    provider: yahoo
+    code: ^N225
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: FOREXCOM:JP225
+    embed: true
+    why: Japan stocks, which often move opposite the yen.
+    watch: BoJ decisions and USD/JPY.
+  - id: SHCOMP
+    name: Shanghai Composite
+    provider: yahoo
+    code: 000001.SS
+    freq: daily
+    lag_days: 0
+    unit: price
+    tv: SSE:000001
+    embed: true
+    why: Mainland China A-shares.
+    watch: Policy announcements and state support.
+

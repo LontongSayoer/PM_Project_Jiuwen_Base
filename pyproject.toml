@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pmdesk"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["pandas>=3.1", "numpy>=2.5", "scipy>=1.18", "yfinance>=1.8", "pydantic>=2.14", "scikit-learn>=1.10", "cvxpy>=1.9", "pyarrow>=26", "pyyaml>=6", "flask>=3.1", "requests>=2.34"]
+[project.optional-dependencies]
+dev = ["pytest>=9", "ruff>=0.17"]
+
+[tool.setuptools.packages.find]
+include = ["pmdesk*"]
+
+[tool.ruff]
+line-length = 150
+extend-exclude = ["strategies"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+[tool.ruff.lint.per-file-ignores]
+"pmdesk/research/quantmind_worker.py" = ["UP017"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

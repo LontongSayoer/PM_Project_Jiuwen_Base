@@ -1,0 +1,17 @@
+# Backtest gates. Only the PM edits this file; its hash is stored with every result.
+holdout_fraction: 0.25        # most recent share of history, withheld and opened once
+min_history_years: 5
+min_holdout_sharpe: 0.5       # net of costs, excess of T-bills
+min_holdout_to_insample: 0.5  # holdout Sharpe / in-sample Sharpe
+max_drawdown: 0.20
+cost_stress_multiple: 2.0
+min_trades: 30
+min_neighbours: 4             # nearby parameter sets to test (0 allowed only if the strategy has no parameters)
+min_neighbours_profitable: 0.6
+min_deflated_sharpe: 0.95     # warning only
+lookahead_checks: 8           # truncated-history replays
+novelty:
+  refuse: 0.62                # combined similarity at or above this is refused
+  refuse_fingerprint: 0.80
+  borderline: 0.40
+  max_attempts: 3

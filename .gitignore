@@ -1,0 +1,9 @@
+.DS_Store
+.venv/
+.venv-quantmind/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+/data/
+.claude/settings.local.json

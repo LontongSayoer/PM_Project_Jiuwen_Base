@@ -1,0 +1,64 @@
+# PM Desk — Jiuwen permission rules snippet
+#
+# Purpose: replace the Claude Code PreToolUse hook (.claude/settings.json + hooks/guard.py)
+# with Jiuwen's own permission engine. Add the `rules:` entries below to the `permissions.rules`
+# list in ~/.jiuwenswarm/config/config.yaml (keep the existing builtin rules). Then reload/restart
+# the Jiuwen agent for changes to take effect.
+#
+# Semantics follow the desk's CLAUDE.md:
+#   - Only the PM records decisions  ->  `./desk decide` always asks the PM.
+#   - The database goes through the CLI  ->  direct sqlite3 access is denied.
+#   - The PM starts the dashboard and quantmind install  ->  those ask.
+#   - Paid model calls need PM approval  ->  `--pm-approved` asks.
+#
+# The engine still enforces the deeper checks on its own (append-only tables, frozen/hashed
+# specs, one holdout opening, trial counting, look-ahead replays) — those are code, not permissions.
+
+rules:
+  - id: pmdesk_decide_ask
+    description: "PM Desk: recording a decision (reject/research/execution/approve/accept/reopen) is PM-only"
+    tools: [bash, mcp_exec_command, create_terminal]
+    match_type: command
+    pattern: "re:(^|[\\s;&|()])(\\./desk\\s+decide|desk\\s+decide)"
+    severity: HIGH          # HIGH -> ask in normal mode
+
+  - id: pmdesk_db_direct_deny
+    description: "PM Desk: never open data/pmdesk.db directly; use ./desk"
+    tools: [bash, mcp_exec_command, create_terminal]
+    match_type: command
+    pattern: 're:(^|[\s;&|()])sqlite3\b[^;&|]*pmdesk\.db'
+    action: deny
+
+  - id: pmdesk_dashboard_ask
+    description: "PM Desk: the PM starts the dashboard, not an agent"
+    tools: [bash, mcp_exec_command, create_terminal]
+    match_type: command
+    pattern: "re:(^|[\\s;&|()])(\\./desk\\s+dashboard)"
+    severity: HIGH
+
+  - id: pmdesk_quantmind_install_ask
+    description: "PM Desk: the PM starts quantmind install, not an agent"
+    tools: [bash, mcp_exec_command, create_terminal]
+    match_type: command
+    pattern: "re:(^|[\\s;&|()])(\\./desk\\s+quantmind\\s+install)"
+    severity: HIGH
+
+  - id: pmdesk_paid_ask
+    description: "PM Desk: paid model calls (quantmind paper/news with --pm-approved) need the PM"
+    tools: [bash, mcp_exec_command, create_terminal]
+    match_type: command
+    pattern: "re:(^|[\\s;&|()])(\\./desk\\s+quantmind[^;&|]*(--pm-approved))"
+    severity: HIGH
+
+  - id: pmdesk_guardrails_edit_ask
+    description: "PM Desk: config/ (rules), hooks/, pmdesk/backtest/ (engine) are PM-editable only"
+    tools: [bash, write_file, edit_file]
+    match_type: file
+    pattern: "**/{config,hooks,pmdesk/backtest}/**"
+    severity: HIGH
+
+# Notes
+# - `severity: HIGH` -> the permission engine asks in normal mode; use `action: deny` only for
+#   things that must never happen (e.g. opening the DB directly).
+# - These rules mirror hooks/guard.py's checks. They are a mechanical layer; the real safety
+#   comes from the engine guardrails + the role cards forbidding `./desk decide`.

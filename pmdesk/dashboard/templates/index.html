@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PM DESK</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/desk.css">
+</head>
+<body>
+<header>
+  <form id="cmd" autocomplete="off">
+    <label for="cmdline">CMD&gt;</label>
+    <input id="cmdline" spellcheck="false" placeholder='type a screen name, a strategy number, or HELP, then Enter'>
+    <button class="go">GO</button>
+  </form>
+  <div id="clock"></div>
+</header>
+<nav id="keys" aria-label="Screens"></nav>
+<div id="strip"></div>
+<div id="msg" role="status" hidden></div>
+<main id="main" tabindex="-1"></main>
+<footer>PAPER PORTFOLIO. No real orders. Backtests and risk figures are estimates.</footer>
+<script src="/static/chart.umd.min.js"></script>
+<script src="/static/desk.js"></script>
+</body>
+</html>

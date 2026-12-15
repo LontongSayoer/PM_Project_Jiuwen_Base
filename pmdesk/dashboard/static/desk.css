@@ -1,0 +1,61 @@
+:root{--bg:#000;--panel:#0b0b0b;--line:#33291a;--amber:#ffa028;--dim:#b07a35;--text:#f1e3cc;--white:#fff;--blue:#0d3b66;--cyan:#5ad1ff;--up:#3ddc6f;--down:#ff5a52;--warn:#ffd23f}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:16px;background:#1a1204;border-bottom:1px solid var(--amber);padding:6px 10px}
+#cmd{display:flex;flex:1;align-items:center;gap:8px}
+#cmd label{color:var(--amber);font-weight:700}
+#cmdline{flex:1;min-width:0;background:#000;border:1px solid var(--dim);color:var(--amber);font:inherit;padding:6px 8px;text-transform:none}
+#cmdline::placeholder{color:#8a6a3a}
+#clock{color:var(--amber);white-space:nowrap}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;padding:6px 12px;background:#3a2a10;color:var(--amber)}
+button:hover{filter:brightness(1.3)}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:#12702f;color:#fff}
+button.no{background:#8f1d18;color:#fff}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+nav{display:flex;flex-wrap:wrap;gap:2px;background:#000;padding:2px}
+nav button{flex:1 1 110px;background:#231a0b;color:var(--amber);text-align:left;padding:5px 9px}
+nav button b{color:var(--warn);margin-right:6px}
+nav button.on{background:var(--amber);color:#000}
+nav button.on b{color:#000}
+nav .n{float:right;background:#8f1d18;color:#fff;padding:0 6px}
+#strip{display:flex;gap:22px;overflow-x:auto;white-space:nowrap;background:#0f0f0f;border-bottom:1px solid var(--line);padding:5px 10px}
+#strip span b{color:var(--white);font-weight:400;margin:0 4px}
+#msg{padding:8px 12px;background:#12702f;color:#fff}
+#msg.err{background:#8f1d18}
+main{padding:6px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;outline:none}
+section{background:var(--panel);border:1px solid var(--line);min-width:0;grid-column:span 12}
+@media(min-width:1000px){.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c9{grid-column:span 9}}
+h2{margin:0;background:var(--blue);color:#fff;font-size:13px;padding:4px 9px;display:flex;justify-content:space-between;gap:10px}
+h2 small{font-weight:400;color:#bcd7ee}
+.in{padding:8px 9px}
+.scroll{overflow:auto;max-height:68vh}
+table{border-collapse:collapse;width:100%}
+th{color:var(--amber);text-align:left;font-weight:400;border-bottom:1px solid var(--dim);padding:4px 8px;position:sticky;top:0;background:var(--panel);white-space:nowrap}
+td{padding:4px 8px;border-bottom:1px solid #1b1509;vertical-align:top}
+.r{text-align:right;white-space:nowrap}
+tr.pick{cursor:pointer}
+tr.pick:hover,tr.sel{background:#2a1d08}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}.dim{color:var(--dim)}.white{color:var(--white)}.cy{color:var(--cyan)}
+.tag{display:inline-block;padding:0 6px;background:#2b2110;color:var(--amber);white-space:nowrap}
+.tag.good{background:#0e4a22;color:#9dffbd}.tag.bad{background:#5e1512;color:#ffc1bd}.tag.mid{background:#5a4700;color:#ffe99a}
+h3{color:var(--amber);font-size:13px;margin:12px 0 3px;font-weight:700}
+h3:first-child{margin-top:0}
+p{margin:0 0 6px;max-width:100ch}
+ul,ol{margin:0 0 6px;padding-left:20px}
+a{color:var(--cyan)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:1px}
+.kpis div{background:var(--panel);padding:6px 9px}
+.kpis span{display:block;color:var(--dim)}
+.kpis b{color:var(--white);font-size:19px;font-weight:400}.kpis b.up{color:var(--up)}.kpis b.down{color:var(--down)}
+.act{display:flex;flex-wrap:wrap;gap:6px;padding:8px 9px;background:#150f04;border-top:1px solid var(--dim)}
+.act input{flex:1 1 220px;min-width:0;background:#000;border:1px solid var(--dim);color:var(--white);font:inherit;padding:6px 8px}
+.chart{height:250px;position:relative}
+.chart.s{height:130px}
+.tv{height:380px}
+.md table{width:auto;margin:4px 0 8px}
+.md code{color:var(--cyan)}
+svg.sp{display:block;width:90px;height:20px}
+.empty{color:var(--dim);padding:16px 9px}
+footer{color:var(--dim);padding:8px 10px}

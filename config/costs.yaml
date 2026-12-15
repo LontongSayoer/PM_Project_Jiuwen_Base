@@ -1,0 +1,6 @@
+# One-way trading cost in basis points of traded notional (commission + half spread + slippage),
+# plus annual holding costs. Conservative estimates for a $1M account. Only the PM edits this file.
+trade_bps: {stock: 5.0, etf: 3.0, future: 2.0, fx: 2.0}
+short_borrow_bps: {stock: 100.0, etf: 60.0}
+financing_spread_bps: 100.0    # over T-bills, on borrowed cash
+fx_carry_markup_bps: 50.0      # dealer markup on the interest differential

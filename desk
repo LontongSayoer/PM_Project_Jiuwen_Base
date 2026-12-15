@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Entry point for people and agents: ./desk <command>
+cd "$(dirname "${BASH_SOURCE[0]}")" && exec .venv/bin/python -m pmdesk "$@"

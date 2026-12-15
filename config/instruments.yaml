@@ -1,0 +1,50 @@
+# mult = contract multiplier in USD per price unit as quoted by Yahoo; margin = rough initial margin per
+# contract (USD, changes often, confirm with a broker); rolls = per year; roll_bps = cost per roll;
+# proxy = ETF used to sanity-check the continuous contract; micro = smaller contract on the same price.
+futures:
+  ES=F:  {name: E-mini S&P 500,      group: us_large,  mult: 50,     margin: 24000, rolls: 4,  roll_bps: 1, proxy: SPY, micro: {name: MES, mult: 5}}
+  NQ=F:  {name: E-mini Nasdaq 100,   group: us_tech,   mult: 20,     margin: 33000, rolls: 4,  roll_bps: 1, proxy: QQQ, micro: {name: MNQ, mult: 2}}
+  RTY=F: {name: E-mini Russell 2000, group: us_small,  mult: 50,     margin: 10000, rolls: 4,  roll_bps: 2, proxy: IWM, micro: {name: M2K, mult: 5}}
+  YM=F:  {name: E-mini Dow,          group: us_large,  mult: 5,      margin: 15000, rolls: 4,  roll_bps: 1, proxy: DIA, micro: {name: MYM, mult: 0.5}}
+  ZT=F:  {name: US 2Y note,          group: ust_short, mult: 2000,   margin: 1300,  rolls: 4,  roll_bps: 1, proxy: SHY}
+  ZF=F:  {name: US 5Y note,          group: ust_mid,   mult: 1000,   margin: 1600,  rolls: 4,  roll_bps: 1, proxy: IEI}
+  ZN=F:  {name: US 10Y note,         group: ust_mid,   mult: 1000,   margin: 2300,  rolls: 4,  roll_bps: 1, proxy: IEF}
+  ZB=F:  {name: US Treasury bond,    group: ust_long,  mult: 1000,   margin: 4500,  rolls: 4,  roll_bps: 2, proxy: TLT}
+  CL=F:  {name: WTI crude,           group: oil,       mult: 1000,   margin: 7000,  rolls: 12, roll_bps: 2, proxy: USO, micro: {name: MCL, mult: 100}}
+  BZ=F:  {name: Brent crude,         group: oil,       mult: 1000,   margin: 7000,  rolls: 12, roll_bps: 3, proxy: BNO}
+  NG=F:  {name: Natural gas,         group: natgas,    mult: 10000,  margin: 5000,  rolls: 12, roll_bps: 5, proxy: UNG, micro: {name: MNG, mult: 1000}}
+  GC=F:  {name: Gold,                group: gold,      mult: 100,    margin: 20000, rolls: 6,  roll_bps: 1, proxy: GLD, micro: {name: MGC, mult: 10}}
+  SI=F:  {name: Silver,              group: silver,    mult: 5000,   margin: 20000, rolls: 5,  roll_bps: 2, proxy: SLV, micro: {name: SIL, mult: 1000}}
+  HG=F:  {name: Copper,              group: copper,    mult: 25000,  margin: 10000, rolls: 5,  roll_bps: 2, proxy: CPER, micro: {name: MHG, mult: 2500}}
+  PL=F:  {name: Platinum,            group: platinum,  mult: 50,     margin: 5000,  rolls: 4,  roll_bps: 4, proxy: PPLT}
+  ZC=F:  {name: Corn,                group: corn,      mult: 50,     margin: 1200,  rolls: 5,  roll_bps: 4, proxy: CORN}
+  ZW=F:  {name: Wheat,               group: wheat,     mult: 50,     margin: 1800,  rolls: 5,  roll_bps: 4, proxy: WEAT}
+  ZS=F:  {name: Soybeans,            group: soy,       mult: 50,     margin: 2300,  rolls: 7,  roll_bps: 3, proxy: SOYB}
+fx:   # USD pairs only; rate = FRED short rate used for carry; spot = FRED noon rate used for history
+  EURUSD=X: {spot: DEXUSEU, name: Euro,              group: eur, rate: ECBDFR,          proxy: FXE}
+  GBPUSD=X: {spot: DEXUSUK, name: British pound,     group: gbp, rate: IRSTCI01GBM156N, proxy: FXB}
+  AUDUSD=X: {spot: DEXUSAL, name: Australian dollar, group: aud, rate: IRSTCI01AUM156N, proxy: FXA}
+  USDJPY=X: {spot: DEXJPUS, name: Japanese yen,      group: jpy, rate: IRSTCI01JPM156N, proxy: FXY}
+  USDCAD=X: {spot: DEXCAUS, name: Canadian dollar,   group: cad, rate: IRSTCI01CAM156N, proxy: FXC}
+  USDCHF=X: {spot: DEXSZUS, name: Swiss franc,       group: chf, rate: IRSTCI01CHM156N, proxy: FXF}
+# Tickers that give nearly the same exposure, so swapping one for another is not a new idea.
+groups:
+  us_large: [SPY, VOO, IVV, ^GSPC, VTI, RSP, DIA]
+  us_tech: [QQQ, QQQM, ^NDX, XLK, VGT]
+  us_small: [IWM, VTWO, ^RUT, IJR]
+  ust_short: [SHY, VGSH, SCHO, BIL, SGOV, SHV]
+  ust_mid: [IEF, IEI, VGIT]
+  ust_long: [TLT, VGLT, EDV, SPTL]
+  hy_credit: [HYG, JNK, USHY, SJNK]
+  ig_credit: [LQD, VCIT, IGIB]
+  gold: [GLD, IAU, GLDM]
+  oil: [USO, BNO]
+  commodities: [DBC, PDBC, GSG, BCI]
+  em_equity: [EEM, VWO, IEMG]
+  dev_equity: [EFA, VEA, IEFA]
+  energy: [XLE, VDE, XOP]
+  eur: [FXE]
+  jpy: [FXY]
+  aud: [FXA]
+  gbp: [FXB]
+etfs: [SPY, VOO, IVV, VTI, RSP, DIA, QQQ, QQQM, XLK, VGT, IWM, VTWO, IJR, SHY, VGSH, SCHO, BIL, SGOV, SHV, IEF, IEI, VGIT, TLT, VGLT, EDV, SPTL, TIP, VTIP, SCHP, HYG, JNK, USHY, SJNK, LQD, VCIT, IGIB, AGG, BND, MBB, EMB, GLD, IAU, GLDM, SLV, CPER, PPLT, USO, BNO, UNG, DBC, PDBC, GSG, BCI, DBA, CORN, WEAT, SOYB, EEM, VWO, IEMG, EFA, VEA, IEFA, EWJ, DXJ, EWG, EWU, EWZ, EWW, EWY, EWT, EWA, EWC, INDA, FXI, MCHI, KWEB, ASHR, EWH, XLE, XLF, XLV, XLP, XLY, XLI, XLB, XLU, XLRE, XLC, VDE, XOP, OIH, KRE, KBE, SMH, SOXX, IBB, XBI, ITB, XHB, VNQ, GDX, GDXJ, MTUM, QUAL, VLUE, USMV, SPLV, SPHB, IWF, IWD, IWN, IWO, VUG, VTV, SCHD, VIG, DBMF, KMLM, BTAL, UUP, UDN, FXE, FXB, FXA, FXY, FXC, FXF, VIXY, SVXY]
